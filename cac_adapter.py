@@ -1,9 +1,13 @@
-"""CAC read-only adapter for clipper-ai (CAC-05B adoption).
+"""CAC read-only adapter for Clipper AI.
 
-Composes the shared `cultivation` SDK over the repository's static
-`cultivation-app.json`. It exposes the declared manifest and health without
-importing clipper-ai internals, reading private data, starting a service or calling
-a model.
+Generated deterministically from `cultivation-app.json` by
+`scripts/emit_adapters.py`. Do not edit the block between the generated markers;
+application-specific extensions belong after the extension point and must carry
+a `# CAC-EXTENSION: <reason>` marker.
+
+Generator: cac-adapter-template 1.0.0
+Contract: 0.2.0
+SDK: >=0.3.0,<0.4.0
 """
 from __future__ import annotations
 
@@ -13,12 +17,20 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
-SDK = Path(os.environ.get("CULTIVATION_SDK", r"C:\Projects\cultivation\src"))
-if SDK.is_dir() and str(SDK) not in sys.path:
-    sys.path.insert(0, str(SDK))
 
-from cultivation import CultivationAdapter, STANDARD_OPERATIONS, load_manifest  # noqa: E402
+try:
+    from cultivation import CultivationAdapter, STANDARD_OPERATIONS, load_manifest
+except ImportError:  # optional explicit SDK checkout for local adoption checks
+    _sdk = os.environ.get("CULTIVATION_SDK")
+    if not _sdk:
+        raise
+    sys.path.insert(0, _sdk)
+    from cultivation import CultivationAdapter, STANDARD_OPERATIONS, load_manifest
 
+# CAC-GENERATOR-VERSION: 1.0.0
+# CAC-CONTRACT-VERSION: 0.2.0
+# CAC-SDK: >=0.3.0,<0.4.0
+# CAC-GENERATED-BLOCK-START
 MANIFEST = load_manifest(HERE / "cultivation-app.json")
 
 
@@ -85,3 +97,8 @@ class ClipperAiAdapter(CultivationAdapter):
 
 if __name__ == "__main__":
     raise SystemExit(ClipperAiAdapter().run_cac_cli(sys.argv[1:]))
+
+# CAC-EXTENSION-POINT: add application-specific providers or operation overrides below.
+# Prefix each block with `CAC-EXTENSION: <reason>` so drift checks can
+# distinguish a deliberate extension from accidental generated-block drift.
+# CAC-GENERATED-BLOCK-END
