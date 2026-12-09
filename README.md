@@ -21,7 +21,7 @@
 Install in development mode:
 
 ```bash
-git clone https://github.com/yourusername/clipper.git
+git clone https://github.com/ernanhughes/clipper.git
 cd clipper
 pip install -e .
 ````
